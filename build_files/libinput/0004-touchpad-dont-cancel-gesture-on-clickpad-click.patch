@@ -1,4 +1,4 @@
-From 5f281dba675553b1ebbbc1280c68ba11b0cd064a Mon Sep 17 00:00:00 2001
+From eee33c1ad62c1980a10abb0b28b01b4562edf419 Mon Sep 17 00:00:00 2001
 From: Til Goldan <til@goldan.dev>
 Date: Fri, 10 Jul 2026 04:24:47 +0200
 Subject: [PATCH] touchpad: don't cancel an in-progress gesture on a clickpad
@@ -37,7 +37,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
  4 files changed, 50 insertions(+), 3 deletions(-)
 
 diff --git a/src/evdev-mt-touchpad-buttons.c b/src/evdev-mt-touchpad-buttons.c
-index ab054799..fd79be75 100644
+index db3a33e8..55501288 100644
 --- a/src/evdev-mt-touchpad-buttons.c
 +++ b/src/evdev-mt-touchpad-buttons.c
 @@ -1206,6 +1206,21 @@ tp_notify_clickpadbutton(struct tp_dispatch *tp,
@@ -59,14 +59,14 @@ index ab054799..fd79be75 100644
 +		return 0;
 +	}
 +
- 	/* A button click always terminates edge scrolling, even if we
- 	 * don't end up sending a button event. */
+ 	/* A button click always terminates edge or circular scrolling,
+ 	 * even if we don't end up sending a button event. */
  	tp_edge_scroll_stop_events(tp, time);
 diff --git a/src/evdev-mt-touchpad-gestures.c b/src/evdev-mt-touchpad-gestures.c
-index 7482e3c1..8353d199 100644
+index bdaaad0b..ad4417de 100644
 --- a/src/evdev-mt-touchpad-gestures.c
 +++ b/src/evdev-mt-touchpad-gestures.c
-@@ -2071,10 +2071,13 @@ tp_gesture_post_events(struct tp_dispatch *tp, usec_t time, bool ignore_motion)
+@@ -2082,10 +2082,13 @@ tp_gesture_post_events(struct tp_dispatch *tp, usec_t time, bool ignore_motion)
  
  	/* When tap-and-dragging, force 1fg mode. On clickpads, if the
  	 * physical button is down, don't allow gestures unless the button
@@ -82,7 +82,7 @@ index 7482e3c1..8353d199 100644
  		if (tp->gesture.state != GESTURE_STATE_POINTER_MOTION) {
  			tp_gesture_cancel(tp, time);
  			tp_gesture_handle_event(tp,
-@@ -2151,6 +2154,24 @@ tp_gesture_cancel(struct tp_dispatch *tp, usec_t time)
+@@ -2189,6 +2192,24 @@ tp_gesture_cancel(struct tp_dispatch *tp, usec_t time)
  	tp_gesture_end(tp, time, CANCEL_GESTURE);
  }
  
@@ -108,10 +108,10 @@ index 7482e3c1..8353d199 100644
  tp_gesture_cancel_motion_gestures(struct tp_dispatch *tp, usec_t time)
  {
 diff --git a/src/evdev-mt-touchpad.c b/src/evdev-mt-touchpad.c
-index e33e0969..93e0b18e 100644
+index a23d5c57..8100700c 100644
 --- a/src/evdev-mt-touchpad.c
 +++ b/src/evdev-mt-touchpad.c
-@@ -1745,8 +1745,14 @@ tp_process_state(struct tp_dispatch *tp, usec_t time)
+@@ -1763,8 +1763,14 @@ tp_process_state(struct tp_dispatch *tp, usec_t time)
  	 * spurious pointer moves by the clicking finger we pin all fingers.
  	 * We unpin fingers when they move more then a certain threshold to
  	 * to allow drag and drop.
@@ -128,10 +128,10 @@ index e33e0969..93e0b18e 100644
  
  	tp_gesture_update_finger_state(tp, time);
 diff --git a/src/evdev-mt-touchpad.h b/src/evdev-mt-touchpad.h
-index 544cf467..979cdf12 100644
+index 48375b7c..e94594c1 100644
 --- a/src/evdev-mt-touchpad.h
 +++ b/src/evdev-mt-touchpad.h
-@@ -390,6 +390,8 @@ struct tp_dispatch {
+@@ -407,6 +407,8 @@ struct tp_dispatch {
  		} motion_dist;        /* for pinned touches */
  		evdev_usage_t active; /* currently active button, for release event */
  		bool active_is_topbutton; /* is active a top button? */
@@ -140,7 +140,7 @@ index 544cf467..979cdf12 100644
  
  		/* Only used for clickpads. The software button areas are
  		 * always 2 horizontal stripes across the touchpad.
-@@ -741,6 +743,9 @@ tp_gesture_cancel(struct tp_dispatch *tp, usec_t time);
+@@ -793,6 +795,9 @@ tp_gesture_cancel(struct tp_dispatch *tp, usec_t time);
  void
  tp_gesture_cancel_motion_gestures(struct tp_dispatch *tp, usec_t time);
  
@@ -150,3 +150,6 @@ index 544cf467..979cdf12 100644
  void
  tp_gesture_update_finger_state(struct tp_dispatch *tp, usec_t time);
  
+-- 
+2.54.0
+
