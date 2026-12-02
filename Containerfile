@@ -1,7 +1,9 @@
-# Build scripts and patches, referenced without being copied into the final image
+# Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
 COPY build_files /
+COPY system_files /system_files
 
+# Base Image
 FROM ghcr.io/ublue-os/bazzite-gnome:stable AS base
 
 # Compile the patched libinput RPMs; nothing else from this stage is kept
@@ -12,7 +14,8 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/libinput/build.sh
 
-# The kernel, its modules and the boot loader stay exactly as Bazzite ships them
+### MODIFICATIONS
+## The kernel, its modules and the boot loader stay exactly as Bazzite ships them.
 FROM base
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=bind,from=libinput,source=/out,target=/rpms \

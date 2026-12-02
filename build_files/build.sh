@@ -2,6 +2,9 @@
 
 set -ouex pipefail
 
+# Copy the contents of system_files/ of the git repo to /
+cp -avf "/ctx/system_files"/. /
+
 ### Nix
 
 # Create /nix mountpoint so the Determinate Nix installer can bind-mount to it
@@ -9,7 +12,7 @@ mkdir -p /nix
 
 ### Topgrade
 
-cp /ctx/60-custom.just /usr/share/ublue-os/just/60-custom.just
+# Hook system_files/usr/share/ublue-os/just/60-custom.just into ujust
 sed -i 's|import "/usr/share/ublue-os/just/10-update.just"|import? "/usr/share/ublue-os/just/60-custom.just"\nimport "/usr/share/ublue-os/just/10-update.just"|' /usr/share/ublue-os/justfile
 grep -q '60-custom.just' /usr/share/ublue-os/justfile
 

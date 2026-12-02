@@ -14,6 +14,16 @@ Personal image based on `ghcr.io/ublue-os/bazzite-gnome:stable`.
 
 The kernel, kernel modules and boot loader are not modified.
 
+## Layout
+
+Based on [ublue-os/image-template](https://github.com/ublue-os/image-template).
+Files under `system_files/` are copied to `/`, and image metadata is set in
+`image-template.env`. To pull in template changes:
+
+```bash
+git fetch upstream && git merge upstream/main
+```
+
 ## Use
 
 On a Bazzite (or other bootc) system:
